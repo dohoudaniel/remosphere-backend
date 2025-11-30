@@ -13,13 +13,19 @@ from django.db.models import Count
 
 class JobViewSet(viewsets.ModelViewSet):
     """
-    The Job view responsible for the
-    searching and filtering of jobs.
+    Job listing viewset with public read access.
+    
+    Permissions:
+    - GET (list/retrieve): Public - Anyone can view jobs
+    - POST/PUT/PATCH/DELETE: Admin only
+    
+    This allows users to browse jobs without authentication,
+    but they must sign in to apply.
     """
-    # .order_by("-created_at")  # .select_related("category", "company", "created_by")
     queryset = Job.objects.all()
     serializer_class = JobSerializer
-    permission_classes = [IsAdminOrReadOnly]  # [IsAuthenticated]
+    # Public read access, admin-only write access
+    permission_classes = [IsAdminOrReadOnly]
     filter_backends = [
         DjangoFilterBackend,
         filters.SearchFilter,
