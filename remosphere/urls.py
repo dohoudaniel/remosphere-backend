@@ -27,7 +27,7 @@ schema_view = get_schema_view(
     openapi.Info(
         title="RemoSphere: Job Board (API Docs)",
         default_version='v1',
-        description="API documentation for RemoSphere's Backend. See Frontend here: https://remosphere.vercel.app",
+        description="API documentation for RemoSphere's Backend. To have access to all features, you need to be logged in, using the `/users` endpoint. See Frontend applicationhere: https://remosphere.vercel.app",
         contact=openapi.Contact(email="dohoudanielfavour@gmail.com"),
     ),
     public=True,
