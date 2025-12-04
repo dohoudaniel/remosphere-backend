@@ -385,7 +385,12 @@ class ForgotPasswordView(APIView):
                 domain = request.build_absolute_uri("/").rstrip("/")
             
             # Queue async sending (pass primitives)
-            send_password_reset_email.delay(user.email, token, domain)
+            send_password_reset_email.delay(
+                user.email, 
+                user.first_name, 
+                token, 
+                domain
+            )
 
         # Always return same generic response for privacy
         return Response(

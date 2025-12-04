@@ -174,13 +174,14 @@ def verify_password_reset_token(token):
 
 
 @shared_task(bind=True, max_retries=3)
-def send_password_reset_email(self, user_email, reset_token, domain):
+def send_password_reset_email(self, user_email, first_name, reset_token, domain):
     """
     Sends password reset email (async).
     Arguments are primitives so Celery can serialize.
     
     Args:
         user_email: Email address to send to
+        first_name: User's first name for personalization
         reset_token: Password reset token
         domain: The domain to use for the reset link
                 (e.g., http://localhost:8000 from Swagger, 
@@ -209,7 +210,7 @@ def send_password_reset_email(self, user_email, reset_token, domain):
 
         subject = "RemoSphere — Password reset instructions"
         message = (
-            f"Hi,\n\n"
+            f"Hi {first_name},\n\n"
             "We received a request to reset your RemoSphere password.\n"
             f"Click the link below to reset it (valid for {settings.PASSWORD_RESET_TOKEN_LIFETIME_MINUTES} minutes):\n\n"
             f"{reset_url}\n\n"
