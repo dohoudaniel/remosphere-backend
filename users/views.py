@@ -29,20 +29,35 @@ class RegisterView(generics.CreateAPIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()  # <-- user is now created
 
-        # Determine the domain for email verification link
-        # If request came from frontend (has Origin header), use that
-        # Otherwise use backend URL (for Swagger/API testing)
-        origin = request.META.get('HTTP_ORIGIN', '').rstrip('/')
-        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:8080')
+        # Determine domain for email verification link
+        # Check HTTP headers to detect if request came from frontend or backend
+        origin = request.META.get('HTTP_ORIGIN', '')
+        referer = request.META.get('HTTP_REFERER', '')
+        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:8080').rstrip('/')
         
-        if origin and origin == frontend_url:
-            # Request from frontend app - use frontend URL
-            domain = origin
+        # DEBUG - Using print to ensure output is visible
+        print("=" * 60)
+        print("REGISTRATION EMAIL - DEBUG INFO")
+        print(f"Origin Header: '{origin}'")
+        print(f"Referer Header: '{referer}'")
+        print(f"FRONTEND_URL from settings: '{frontend_url}'")
+        print(f"Origin stripped: '{origin.rstrip('/')}'")
+        print(f"Origin == Frontend URL: {origin.rstrip('/') == frontend_url}")
+        print(f"Referer starts with Frontend URL: {referer.startswith(frontend_url)}")
+        
+        # If request originated from frontend (check Origin or Referer header)
+        # use frontend URL, otherwise use backend URL
+        if (origin and origin.rstrip('/') == frontend_url) or \
+           (referer and referer.startswith(frontend_url)):
+            # Request from frontend - use frontend URL
+            domain = frontend_url
+            print(f"✓ USING FRONTEND URL: {domain}")
         else:
-            # Request from Swagger/API/direct - use backend URL
-            scheme = 'https' if request.is_secure() else 'http'
-            host = request.get_host()
-            domain = f"{scheme}://{host}"
+            # Request from backend/Swagger - use backend URL
+            domain = request.build_absolute_uri("/").rstrip("/")
+            print(f"✗ USING BACKEND URL: {domain}")
+        
+        print("=" * 60)
 
         # Queue the verification email using Celery
         send_verification_email.delay(user.id, domain)
@@ -89,17 +104,19 @@ class RequestVerificationEmailView(APIView):
             )
 
         # Determine domain based on request origin
-        origin = request.META.get('HTTP_ORIGIN', '').rstrip('/')
-        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:8080')
+        # Check HTTP headers to detect if request came from frontend or backend
+        origin = request.META.get('HTTP_ORIGIN', '')
+        referer = request.META.get('HTTP_REFERER', '')
+        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:8080').rstrip('/')
         
-        if origin and origin == frontend_url:
+        # If request originated from frontend, use frontend URL
+        if (origin and origin.rstrip('/') == frontend_url) or \
+           (referer and referer.startswith(frontend_url)):
             # Request from frontend - use frontend URL
-            domain = origin
+            domain = frontend_url
         else:
-            # Request from Swagger/API - use backend URL
-            scheme = 'https' if request.is_secure() else 'http'
-            host = request.get_host()
-            domain = f"{scheme}://{host}"
+            # Request from backend/Swagger - use backend URL
+            domain = request.build_absolute_uri("/").rstrip("/")
         
         # Send verification email with correct parameters
         send_verification_email.delay(user.id, domain)
