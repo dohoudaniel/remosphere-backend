@@ -15,8 +15,10 @@ from django.db import IntegrityError
 from django.utils import timezone
 from .serializers import ForgotPasswordSerializer, ResetPasswordSerializer
 from rest_framework.permissions import AllowAny
+import logging
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 
 def set_jwt_cookies(response, access_token, refresh_token):
@@ -370,9 +372,17 @@ class ForgotPasswordView(APIView):
             # Get domain from request - can be frontend or backend URL
             # The email sending function will determine the correct path
             domain = request.build_absolute_uri("/")
-            # queue async sending (pass primitives)
-            send_password_reset_email.delay(
-                user.email, token, domain.rstrip("/"))
+            
+            # Queue async sending (pass primitives)
+            # Wrap in try-catch to prevent hanging if Celery broker is down
+            try:
+                logger.info(f"Queueing password reset email for {user.email}")
+                send_password_reset_email.delay(
+                    user.email, token, domain.rstrip("/"))
+                logger.info(f"Password reset email queued successfully for {user.email}")
+            except Exception as e:
+                logger.error(f"Failed to queue password reset email: {e}")
+                # Continue anyway - don't reveal if email exists
 
         # Always return same generic response for privacy
         return Response(
