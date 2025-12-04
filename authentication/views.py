@@ -367,12 +367,12 @@ class ForgotPasswordView(APIView):
             # create token
             token = make_password_reset_token(user.id)
 
-            # build domain from request (ensure trailing slash for base)
-            base = request.build_absolute_uri(
-                "/")  # e.g. http://127.0.0.1:8000/
+            # Get domain from request - can be frontend or backend URL
+            # The email sending function will determine the correct path
+            domain = request.build_absolute_uri("/")
             # queue async sending (pass primitives)
             send_password_reset_email.delay(
-                user.email, token, base.rstrip("/"))  # remove trailing slash for build
+                user.email, token, domain.rstrip("/"))
 
         # Always return same generic response for privacy
         return Response(

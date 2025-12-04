@@ -169,31 +169,44 @@ def send_password_reset_email(self, user_email, reset_token, domain):
     """
     Sends password reset email (async).
     Arguments are primitives so Celery can serialize.
+    
+    Args:
+        user_email: Email address to send to
+        reset_token: Password reset token
+        domain: The domain to use for the reset link
+                (e.g., http://localhost:8000 from Swagger, 
+                 or http://localhost:8080 from frontend)
     """
     try:
-        # optional: frontend path name; or build custom
-        reset_path = reverse("password_reset_frontend")
-    except Exception:
-        reset_path = "/reset-password"
+        # Determine the correct path based on the domain
+        # If domain is frontend URL, use frontend route
+        # If domain is backend URL, use backend API route
+        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:8080')
+        
+        if domain.startswith(frontend_url):
+            # Frontend URL - use frontend route
+            reset_path = '/reset-password'
+        else:
+            # Backend URL - use backend route (for Swagger testing)
+            # Try to get the URL name, fallback to hardcoded path
+            try:
+                reset_path = reverse("reset_password")
+            except Exception:
+                reset_path = "/api/auth/reset-password"
+        
+        # Build final URL
+        base = domain.rstrip('/')
+        reset_url = f"{base}{reset_path}?token={reset_token}"
 
-    # domain should already be absolute (e.g., request.build_absolute_uri("/"))
-    # Build final URL:
-    if domain.endswith("/"):
-        base = domain[:-1]
-    else:
-        base = domain
-    reset_url = f"{base}{reset_path}?token={reset_token}"
+        subject = "RemoSphere — Password reset instructions"
+        message = (
+            f"Hi,\n\n"
+            "We received a request to reset your RemoSphere password.\n"
+            f"Click the link below to reset it (valid for {settings.PASSWORD_RESET_TOKEN_LIFETIME_MINUTES} minutes):\n\n"
+            f"{reset_url}\n\n"
+            "If you didn't request this, you can safely ignore this email.\n"
+        )
 
-    subject = "RemoSphere — Password reset instructions"
-    message = (
-        f"Hi,\n\n"
-        "We received a request to reset your RemoSphere password.\n"
-        f"Click the link below to reset it (valid for {settings.PASSWORD_RESET_TOKEN_LIFETIME_MINUTES} minutes):\n\n"
-        f"{reset_url}\n\n"
-        "If you didn't request this, you can safely ignore this email.\n"
-    )
-
-    try:
         logger.info("Sending password reset email to %s", user_email)
         send_mail(
             subject,
