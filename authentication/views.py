@@ -369,20 +369,23 @@ class ForgotPasswordView(APIView):
             # create token
             token = make_password_reset_token(user.id)
 
-            # Get domain from request - can be frontend or backend URL
-            # The email sending function will determine the correct path
-            domain = request.build_absolute_uri("/")
+            # Determine domain for password reset link
+            # Check HTTP headers to detect if request came from frontend or backend
+            origin = request.META.get('HTTP_ORIGIN', '')
+            referer = request.META.get('HTTP_REFERER', '')
+            frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:8080').rstrip('/')
+            
+            # If request originated from frontend, use frontend URL
+            if (origin and origin.rstrip('/') == frontend_url) or \
+               (referer and referer.startswith(frontend_url)):
+                # Request from frontend - use frontend URL
+                domain = frontend_url
+            else:
+                # Request from backend/Swagger - use backend URL
+                domain = request.build_absolute_uri("/").rstrip("/")
             
             # Queue async sending (pass primitives)
-            # Wrap in try-catch to prevent hanging if Celery broker is down
-            try:
-                logger.info(f"Queueing password reset email for {user.email}")
-                send_password_reset_email.delay(
-                    user.email, token, domain.rstrip("/"))
-                logger.info(f"Password reset email queued successfully for {user.email}")
-            except Exception as e:
-                logger.error(f"Failed to queue password reset email: {e}")
-                # Continue anyway - don't reveal if email exists
+            send_password_reset_email.delay(user.email, token, domain)
 
         # Always return same generic response for privacy
         return Response(
@@ -407,15 +410,35 @@ class ResetPasswordView(APIView):
         },
     )
     def post(self, request):
+        print("=" * 60)
+        print("RESET PASSWORD - DEBUG INFO")
+        print(f"Request data: {request.data}")
+        print("=" * 60)
+        
         serializer = ResetPasswordSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        
+        # Check if serializer is valid and print errors if not
+        if not serializer.is_valid():
+            print("SERIALIZER VALIDATION ERRORS:")
+            print(serializer.errors)
+            print("=" * 60)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        
+        print("✓ Serializer validation passed")
         token = serializer.validated_data["token"]
         new_password = serializer.validated_data["new_password"]
+        
+        print(f"Token: {token[:50]}...")
+        print(f"Password length: {len(new_password)}")
 
         # verify token
+        print("Verifying token...")
         result = verify_password_reset_token(token)
+        print(f"Token verification result: {result}")
+        
         if isinstance(result, dict) and result.get("error"):
             err = result["error"]
+            print(f"✗ Token verification failed: {err}")
             if err == "expired":
                 return Response({"detail": "Reset link expired."},
                                 status=status.HTTP_400_BAD_REQUEST)
@@ -423,9 +446,13 @@ class ResetPasswordView(APIView):
                             status=status.HTTP_400_BAD_REQUEST)
 
         user_id = result.get("user_id")
+        print(f"User ID from token: {user_id}")
         if not user_id:
+            print("✗ No user_id in result")
             return Response({"detail": "Invalid reset token."},
                             status=status.HTTP_400_BAD_REQUEST)
+        
+        print("=" * 60)
 
         try:
             user = User.objects.get(pk=user_id)

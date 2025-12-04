@@ -127,7 +127,7 @@ def make_password_reset_token(user_id):
     exp = now + timedelta(minutes=getattr(settings,
                           "PASSWORD_RESET_TOKEN_LIFETIME_MINUTES", 30))
     payload = {
-        "sub": int(user_id),
+        "sub": str(user_id),  # PyJWT requires sub to be a string
         "type": "password_reset",
         "iat": int(now.timestamp()),
         "exp": int(exp.timestamp()),
@@ -146,21 +146,30 @@ def verify_password_reset_token(token):
     Raises descriptive errors as needed.
     """
     try:
+        print(f"Decoding token with key: {settings.PASSWORD_RESET_SIGNING_KEY[:20]}...")
+        print(f"Algorithm: {settings.PASSWORD_RESET_ALGORITHM}")
         payload = jwt.decode(
             token, settings.PASSWORD_RESET_SIGNING_KEY, algorithms=[
                 settings.PASSWORD_RESET_ALGORITHM])
-    except jwt.ExpiredSignatureError:
+        print(f"✓ Token decoded successfully: {payload}")
+    except jwt.ExpiredSignatureError as e:
+        print(f"✗ Token expired: {e}")
         return {"error": "expired"}
-    except jwt.InvalidTokenError:
+    except jwt.InvalidTokenError as e:
+        print(f"✗ Token invalid: {e}")
+        print(f"Token type: {type(e).__name__}")
         return {"error": "invalid"}
 
     if payload.get("type") != "password_reset":
+        print(f"✗ Wrong token type: {payload.get('type')}")
         return {"error": "invalid_type"}
 
     user_id = payload.get("sub")
     if not user_id:
+        print("✗ No user_id in payload")
         return {"error": "invalid_payload"}
 
+    print(f"✓ Token valid for user_id: {user_id}")
     return {"user_id": int(user_id)}
 
 
