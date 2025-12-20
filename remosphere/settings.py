@@ -288,6 +288,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "https://remosphere.vercel.app",
     "https://remosphere.onrender.com",
+    "https://remosphere.algorithmia-se.com",
 ]
 CSRF_COOKIE_HTTPONLY = False  # Swagger needs this
 SESSION_COOKIE_SECURE = JWT_COOKIE_SECURE
@@ -299,4 +300,5 @@ CSRF_TRUSTED_ORIGINS = [
     "http://localhost:3000",
     "http://localhost:8080",
     "https://remosphere.vercel.app",
+    "https://remosphere.algorithmia-se.com",
 ]
