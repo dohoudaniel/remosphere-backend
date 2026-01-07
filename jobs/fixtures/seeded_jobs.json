@@ -12,7 +12,8 @@
       "expiry_at": "2025-12-06T00:00:00Z",
       "category": 1,
       "company": 1,
-      "created_at": "2025-11-29T00:00:00Z"
+      "created_at": "2025-11-29T00:00:00Z",
+      "updated_at": "2025-11-29T00:00:00Z"
     }
   },
   {
@@ -28,7 +29,8 @@
       "expiry_at": "2025-12-06T00:00:00Z",
       "category": 2,
       "company": 2,
-      "created_at": "2025-11-29T00:00:00Z"
+      "created_at": "2025-11-29T00:00:00Z",
+      "updated_at": "2025-11-29T00:00:00Z"
     }
   },
   {
@@ -44,7 +46,8 @@
       "expiry_at": "2025-12-06T00:00:00Z",
       "category": 3,
       "company": 3,
-      "created_at": "2025-11-29T00:00:00Z"
+      "created_at": "2025-11-29T00:00:00Z",
+      "updated_at": "2025-11-29T00:00:00Z"
     }
   },
   {
@@ -60,7 +63,8 @@
       "expiry_at": "2025-12-06T00:00:00Z",
       "category": 1,
       "company": 4,
-      "created_at": "2025-11-29T00:00:00Z"
+      "created_at": "2025-11-29T00:00:00Z",
+      "updated_at": "2025-11-29T00:00:00Z"
     }
   },
   {
@@ -76,7 +80,8 @@
       "expiry_at": "2025-12-06T00:00:00Z",
       "category": 4,
       "company": 5,
-      "created_at": "2025-11-29T00:00:00Z"
+      "created_at": "2025-11-29T00:00:00Z",
+      "updated_at": "2025-11-29T00:00:00Z"
     }
   },
   {
@@ -92,7 +97,8 @@
       "expiry_at": "2025-12-06T00:00:00Z",
       "category": 6,
       "company": 6,
-      "created_at": "2025-11-29T00:00:00Z"
+      "created_at": "2025-11-29T00:00:00Z",
+      "updated_at": "2025-11-29T00:00:00Z"
     }
   },
   {
@@ -108,7 +114,8 @@
       "expiry_at": "2025-12-06T00:00:00Z",
       "category": 8,
       "company": 7,
-      "created_at": "2025-11-29T00:00:00Z"
+      "created_at": "2025-11-29T00:00:00Z",
+      "updated_at": "2025-11-29T00:00:00Z"
     }
   },
   {
@@ -124,7 +131,8 @@
       "expiry_at": "2025-12-06T00:00:00Z",
       "category": 13,
       "company": 8,
-      "created_at": "2025-11-29T00:00:00Z"
+      "created_at": "2025-11-29T00:00:00Z",
+      "updated_at": "2025-11-29T00:00:00Z"
     }
   },
   {
@@ -140,7 +148,8 @@
       "expiry_at": "2025-12-06T00:00:00Z",
       "category": 10,
       "company": 9,
-      "created_at": "2025-11-29T00:00:00Z"
+      "created_at": "2025-11-29T00:00:00Z",
+      "updated_at": "2025-11-29T00:00:00Z"
     }
   },
   {
@@ -156,7 +165,8 @@
       "expiry_at": "2025-12-06T00:00:00Z",
       "category": 5,
       "company": 10,
-      "created_at": "2025-11-29T00:00:00Z"
+      "created_at": "2025-11-29T00:00:00Z",
+      "updated_at": "2025-11-29T00:00:00Z"
     }
   }
 ]

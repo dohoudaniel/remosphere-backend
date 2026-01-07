@@ -54,7 +54,7 @@ class Job(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField(default=True)
-    slug = models.URLField(max_length=255, unique=True, blank=True)
+    slug = models.URLField(max_length=255, null=True, unique=True, blank=True)
 
     # optional expiry that can flip is_active if you want
     expiry_at = models.DateTimeField(
